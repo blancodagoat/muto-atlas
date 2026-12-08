@@ -110,8 +110,13 @@ LAYERS = [
 ]
 
 
+# Files one build script writes beside a layer: the layer counts as installed
+# only when they exist too, so an older build gets rebuilt.
+COMPANIONS = {"ptfx_effects.tsv.gz": ["entityfx.tsv"]}
+
+
 def have(f):
-    return os.path.exists(os.path.join(DATA, f))
+    return all(os.path.exists(os.path.join(DATA, x)) for x in [f] + COMPANIONS.get(f, []))
 
 
 def run_step(title, cmd, plan):
