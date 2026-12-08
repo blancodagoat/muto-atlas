@@ -42,6 +42,10 @@ MESSAGES = {
         "tr": "FiveM Lua sarmalayicilari bulunamadi ({reason}). Ayarla: python scripts/assetdb.py path fivem <FiveM.app klasoru>",
         "en": "FiveM Lua wrappers not found ({reason}). Configure: python scripts/assetdb.py path fivem <FiveM.app folder>",
     },
+    "native_runtime_fallback": {
+        "tr": "FiveM Lua sarmalayicilari yok; Lua adlari C adindan TAHMIN ediliyor (eski yontem). Kesin adlar icin FiveM yolunu ayarla ve build_index.py'yi tekrar calistir.",
+        "en": "No FiveM Lua wrappers; Lua names are GUESSED from the C name (the old method). For exact names, set the FiveM path and rerun build_index.py.",
+    },
     "native_runtime_invalid": {
         "tr": "FiveM Lua native adlari okunamadi: {reason}",
         "en": "Could not read FiveM Lua native names: {reason}",

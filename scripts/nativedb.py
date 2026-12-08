@@ -18,6 +18,8 @@ import difflib
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from i18n import t
 from native_names import binding_record, callable_index, load_database, reference_record
 

@@ -19,9 +19,12 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import urllib.request
 from datetime import datetime, timezone
-from native_names import apply_runtime_names, binding_record, runtime_bindings
+from i18n import t
+from native_names import apply_runtime_names, binding_record, heuristic_names, runtime_bindings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "data")
@@ -154,8 +157,14 @@ def build(do_fetch=False):
             "shared" if on_client and on_server else "server" if on_server else "client"
         )
 
-    bindings, runtime_sources = runtime_bindings()
-    merged = apply_runtime_names(merged, bindings)
+    bindings, runtime_sources = runtime_bindings(required=False)
+    if bindings:
+        merged = apply_runtime_names(merged, bindings)
+    else:
+        print(t("native_runtime_fallback"), file=sys.stderr)
+        merged = heuristic_names(
+            merged, lambda rec: {lua_name(a, rec["hash"]) for a in (rec.get("aliases") or [])}
+        )
     out_full = os.path.join(DATA, "natives.merged.json")
     with open(out_full, "w", encoding="utf-8") as f:
         json.dump(merged, f, ensure_ascii=False, separators=(",", ":"))
@@ -199,6 +208,9 @@ def build(do_fetch=False):
             "Lua names, aliases, signatures and client/server availability are verified "
             "against the selected installed FiveM Lua wrappers. Native metadata without "
             "a matching wrapper is retained for reference, not treated as Lua-callable."
+            if bindings else
+            "No FiveM install was found: Lua names are guessed from the C native name "
+            "(luaSource=heuristic). Set the FiveM path and rebuild for exact names."
         ),
     }
     with open(os.path.join(DATA, "meta.json"), "w", encoding="utf-8") as f:

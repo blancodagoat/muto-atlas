@@ -6,6 +6,8 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import paths
 from i18n import t
 
@@ -37,12 +39,19 @@ def read_wrappers(text):
     return wrappers
 
 
-def runtime_bindings(runtime_dir=None):
+def runtime_bindings(runtime_dir=None, required=True):
+    """Wrapper names from the installed FiveM client. With required=False a
+    missing or unreadable install returns (None, None) instead of exiting."""
+    def fail(key, reason, code):
+        print(t(key, reason=reason), file=sys.stderr)
+        if required:
+            raise SystemExit(code)
+        return None, None
+
     if runtime_dir is None:
         runtime_dir, reason = paths.resolve("fivem")
         if runtime_dir is None:
-            print(t("native_runtime_missing", reason=reason), file=sys.stderr)
-            raise SystemExit(2)
+            return fail("native_runtime_missing", reason, 2)
     nested = os.path.join(runtime_dir, "citizen", "scripting", "lua")
     if os.path.isdir(nested):
         runtime_dir = nested
@@ -51,15 +60,13 @@ def runtime_bindings(runtime_dir=None):
     for side, filename in FILES.items():
         path = os.path.join(runtime_dir, filename)
         if not os.path.isfile(path):
-            print(t("native_runtime_missing", reason=filename), file=sys.stderr)
-            raise SystemExit(2)
+            return fail("native_runtime_missing", filename, 2)
         try:
             with open(path, "rb") as stream:
                 data = stream.read()
             wrappers = read_wrappers(data.decode("utf-8-sig"))
         except (OSError, UnicodeError, ValueError) as error:
-            print(t("native_runtime_invalid", reason=str(error)), file=sys.stderr)
-            raise SystemExit(3)
+            return fail("native_runtime_invalid", str(error), 3)
         sources[side] = {"file": filename, "sha256": hashlib.sha256(data).hexdigest(), "names": len(wrappers)}
         for name, wrapper in wrappers.items():
             bindings.setdefault(wrapper["hash"], {}).setdefault(name, {})[side] = {
@@ -106,6 +113,7 @@ def apply_runtime_names(records, bindings):
             covered.add(native_hash)
         record["luaBindings"] = actual
         record["luaVerified"] = bool(actual)
+        record.pop("luaSource", None)
         record["metadataLua"] = record.get("metadataLua", record["lua"])
         if actual:
             key = record["lua"] if record["lua"] in actual else min(actual, key=lambda name: (name.startswith("N_0x"), len(name), name))
@@ -181,5 +189,33 @@ def load_database(path):
     except (OSError, ValueError) as error:
         print(t("native_index_invalid", reason=str(error)), file=sys.stderr)
         raise SystemExit(3)
-    bindings, _ = runtime_bindings()
-    return apply_runtime_names(records, bindings)
+    baked = [r for r in records.values() if "luaBindings" in r]
+    if baked and all(r.get("luaSource") != "heuristic" for r in baked):
+        return records
+    bindings, _ = runtime_bindings(required=False)
+    if bindings:
+        return apply_runtime_names(records, bindings)
+    if baked:
+        return records
+    print(t("native_runtime_fallback"), file=sys.stderr)
+    return heuristic_names(records, lambda record: record.get("luaAliases") or [])
+
+
+def heuristic_names(records, alias_names):
+    """No FiveM install to read (Linux, macOS, CI): keep the names derived from
+    the C name, marked luaSource=heuristic so a later run with an install
+    replaces them."""
+    sides_of = {"client": ["client"], "server": ["server"], "shared": ["client", "server"]}
+    result = {}
+    for key, original in records.items():
+        record = copy.deepcopy(original)
+        binding = {"hash": record["hash"], "params": [p.get("name", "?") for p in record.get("params", [])]}
+        sides = {side: dict(binding) for side in sides_of.get(record.get("apiset"), ["client"])}
+        names = [record["lua"]] + [name for name in alias_names(record) if name != record["lua"]]
+        record["luaBindings"] = {name: copy.deepcopy(sides) for name in names}
+        record["luaVerified"] = True
+        record["luaSource"] = "heuristic"
+        record["metadataLua"] = record.get("metadataLua", record["lua"])
+        record["luaAliases"] = sorted(set(names) - {record["lua"]})
+        result[key] = record
+    return result

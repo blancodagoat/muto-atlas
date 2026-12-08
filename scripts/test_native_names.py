@@ -5,7 +5,10 @@ import json
 import os
 import tempfile
 from pathlib import Path
+import sys
 from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import lint_lua
 import native_names

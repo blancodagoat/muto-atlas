@@ -21,6 +21,8 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from native_names import binding_record, callable_index, load_database
 
 HERE = os.path.dirname(os.path.abspath(__file__))
