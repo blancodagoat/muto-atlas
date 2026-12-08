@@ -128,9 +128,9 @@ MESSAGES = {
         "tr": "Yanlis fxName SESSIZ bir hatadir: efekt hic gorunmez, uyari yok. Eklenti efekt icin entityfx.dat'a kendi satirini ekle.",
         "en": "A wrong fxName is a SILENT failure: the effect never appears, no warning. An add-on effect needs its own entityfx.dat row.",
     },
-    "fx_tag_wrong_asset": {
-        "tr": "{effect} bu satirin asset'i olan {asset}.ypt icinde degil; oyun onu orada arar.",
-        "en": "{effect} is not in {asset}.ypt, the asset this row names; the game looks for it there.",
+    "fx_tag_other_asset": {
+        "tr": "{effect} {asset}.ypt icinde degil, yukaridaki ypt'de. Vanilla'da 15 satir boyle (rayfire des_* -> core.ypt) ve calisiyor; kendi satirinda efekti asset'in kendi ypt'sine koy.",
+        "en": "{effect} is not in {asset}.ypt but in the ypt above. 15 vanilla rows do this (rayfire des_* -> core.ypt) and work; in a row of your own, keep the effect in the asset's own ypt.",
     },
     "fx_no_entityfx": {
         "tr": "{file} kurulu degil; etiketler cozulemiyor, 'ent_' on ekiyle TAHMIN ediliyor. Duzeltmek icin: powershell -File scripts/build_ptfx.ps1",

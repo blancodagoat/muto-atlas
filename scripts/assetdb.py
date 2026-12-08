@@ -1004,12 +1004,10 @@ def cmd_fx(args):
             print(f"  {t('fx_asset'):<14}: {asset}")
             print(f"  {t('fx_effect'):<14}: {effect}")
             hit = catalog.get(effect.lower())
-            wrong_asset = False
             if hit:
                 print(f"  found in ypt  : {hit[2].replace(';', ', ')}")
-                wrong_asset = (asset.lower() + ".ypt") not in hit[2].lower().split(";")
-                if wrong_asset:
-                    print(f"  !! {t('fx_tag_wrong_asset', effect=effect, asset=asset)}")
+                if (asset.lower() + ".ypt") not in hit[2].lower().split(";"):
+                    print(f"  note: {t('fx_tag_other_asset', effect=effect, asset=asset)}")
             uses = [x for x in ext_rows()
                     if x["extType"] == "Particle" and x["fxName"].lower() == q]
             archetypes = sorted({x["archetype"] for x in uses})
@@ -1026,7 +1024,7 @@ def cmd_fx(args):
             if not hit:
                 print(f"  !! {t('fx_tag_dangling', effect=effect, n=len(catalog))}")
                 return 1
-            return 1 if wrong_asset else 0
+            return 0
 
         r = catalog.get(q)
         if not r:
