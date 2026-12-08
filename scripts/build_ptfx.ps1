@@ -183,7 +183,7 @@ public static class PtfxIndexer
                 throw new Exception("entityfx.dat could not be read: " + fe.Path);
             read++;
             string block = null;
-            foreach (var raw in Encoding.UTF8.GetString(data).Split('\n'))
+            foreach (var raw in Encoding.UTF8.GetString(data).TrimStart((char)0xFEFF).Split('\n'))
             {
                 var line = raw.Trim();
                 if (line.Length == 0 || line[0] == '#') continue;

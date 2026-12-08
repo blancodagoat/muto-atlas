@@ -945,6 +945,24 @@ def entityfx_table():
     return out
 
 
+def fx_exact_without_entityfx(args, catalog, q):
+    """Install built before entityfx.tsv existed: guess with the 'ent_' prefix
+    rule and say it is a guess, instead of failing every query."""
+    print(f"\n  !! {t('fx_no_entityfx', file=ENTITYFX_TSV)}")
+    r = catalog.get(q) or catalog.get("ent_" + q)
+    if not r:
+        suffixed = sorted(v[0] for k, v in catalog.items() if k.startswith("ent_" + q))
+        print(f"\n{t('fx_none_guess', q=args.query, n=len(catalog))}")
+        for y in suffixed[:6]:
+            print(f"    {y}")
+        return 1
+    name, emitter, ypts = r
+    print(f"\n=== {name} ===")
+    print(f"  event emitter : {emitter}")
+    print(f"  found in ypt  : {ypts.replace(';', ', ')}")
+    return 0
+
+
 def ptfx_catalog():
     """The real effect catalog (from the .ypt files). name -> (emitter, ypt list).
 
@@ -977,9 +995,7 @@ def cmd_fx(args):
         # then is the effect looked up in the .ypt catalogue.
         efx = entityfx_table()
         if efx is None:
-            die_layer(t("layer_missing", file=ENTITYFX_TSV,
-                        cmd="powershell -NoProfile -ExecutionPolicy Bypass "
-                            "-File scripts/build_ptfx.ps1"))
+            return fx_exact_without_entityfx(args, catalog, q)
         row = efx.get(q)
         if row:
             tag, block, asset, effect = row
@@ -988,18 +1004,29 @@ def cmd_fx(args):
             print(f"  {t('fx_asset'):<14}: {asset}")
             print(f"  {t('fx_effect'):<14}: {effect}")
             hit = catalog.get(effect.lower())
+            wrong_asset = False
             if hit:
                 print(f"  found in ypt  : {hit[2].replace(';', ', ')}")
+                wrong_asset = (asset.lower() + ".ypt") not in hit[2].lower().split(";")
+                if wrong_asset:
+                    print(f"  !! {t('fx_tag_wrong_asset', effect=effect, asset=asset)}")
             uses = [x for x in ext_rows()
                     if x["extType"] == "Particle" and x["fxName"].lower() == q]
-            print(f"  ytyp usage    : {len(uses)} props")
-            for x in uses[:6]:
+            archetypes = sorted({x["archetype"] for x in uses})
+            print(f"  ytyp usage    : {len(archetypes)} props ({len(uses)} extensions)")
+            seen = set()
+            for x in uses:
+                if x["archetype"] in seen:
+                    continue
+                seen.add(x["archetype"])
+                if len(seen) > 6:
+                    break
                 print(f"     {x['archetype']:<34} fxType={x['fxType']} scale={x['scale']}")
             print(f"\n  {t('fx_tag_resolved')}")
             if not hit:
                 print(f"  !! {t('fx_tag_dangling', effect=effect, n=len(catalog))}")
                 return 1
-            return 0
+            return 1 if wrong_asset else 0
 
         r = catalog.get(q)
         if not r:

@@ -102,6 +102,18 @@ MESSAGES = {
         "tr": "Yanlis fxName SESSIZ bir hatadir: efekt hic gorunmez, uyari yok. Eklenti efekt icin entityfx.dat'a kendi satirini ekle.",
         "en": "A wrong fxName is a SILENT failure: the effect never appears, no warning. An add-on effect needs its own entityfx.dat row.",
     },
+    "fx_tag_wrong_asset": {
+        "tr": "{effect} bu satirin asset'i olan {asset}.ypt icinde degil; oyun onu orada arar.",
+        "en": "{effect} is not in {asset}.ypt, the asset this row names; the game looks for it there.",
+    },
+    "fx_no_entityfx": {
+        "tr": "{file} kurulu degil; etiketler cozulemiyor, 'ent_' on ekiyle TAHMIN ediliyor. Duzeltmek icin: powershell -File scripts/build_ptfx.ps1",
+        "en": "{file} is not built; tags cannot be resolved, so this is a GUESS with the 'ent_' prefix. To fix: powershell -File scripts/build_ptfx.ps1",
+    },
+    "fx_none_guess": {
+        "tr": "'{q}' ne oldugu gibi ne de 'ent_' on ekiyle bir efekt ({n} efekt). Etiket olabilir: build_ptfx.ps1'i calistir.",
+        "en": "'{q}' is no effect as is or with the 'ent_' prefix ({n} effects). It may still be a tag: run build_ptfx.ps1.",
+    },
     "fx_did_you_mean": {"tr": "bunu mu demek istedin:", "en": "did you mean:"},
 
     # --- ped ---
