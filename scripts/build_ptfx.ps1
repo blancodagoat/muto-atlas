@@ -73,9 +73,9 @@ public static class PtfxIndexer
 
     public static void Run(string gtaFolder, string outFolder)
     {
-        GTA5Keys.LoadFromPath(gtaFolder, null);
+        GTA5Keys.LoadFromPath(gtaFolder, false, null);
         var man = new RpfManager();
-        man.Init(gtaFolder, s => { }, s => { }, false, true);
+        man.Init(gtaFolder, false, s => { }, s => { }, false, true);
 
         var ypts = new List<RpfFileEntry>();
         var entityFx = new List<RpfFileEntry>();
@@ -220,6 +220,6 @@ public static class PtfxIndexer
 $refs = @($CodeWalker, (Join-Path $cwDir 'SharpDX.dll'), (Join-Path $cwDir 'SharpDX.Mathematics.dll'), 'netstandard',
           'mscorlib', 'System.Collections', 'System.Runtime', 'System.Linq', 'System.Console',
           'System.IO.Compression', 'System.Text.RegularExpressions')
-Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp
+Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp -IgnoreWarnings
 
 [PtfxIndexer]::Run($GtaFolder, $Out)

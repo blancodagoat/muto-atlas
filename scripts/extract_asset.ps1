@@ -65,9 +65,9 @@ public static class AssetExtractor
     public static void Run(string gtaFolder, string[] names, string pattern, string outFolder,
                            string pathFilter, bool flatten)
     {
-        GTA5Keys.LoadFromPath(gtaFolder, null);
+        GTA5Keys.LoadFromPath(gtaFolder, false, null);
         var man = new RpfManager();
-        man.Init(gtaFolder, s => { }, s => { }, false, true);
+        man.Init(gtaFolder, false, s => { }, s => { }, false, true);
 
         var want = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var n in names) if (!string.IsNullOrWhiteSpace(n)) want.Add(n.Trim());
@@ -172,6 +172,6 @@ public static class AssetExtractor
 $refs = @($CodeWalker, (Join-Path $cwDir 'SharpDX.dll'), (Join-Path $cwDir 'SharpDX.Mathematics.dll'),
           'netstandard', 'System.Collections', 'System.Runtime', 'System.Linq',
           'System.Console', 'System.IO.Compression', 'System.Text.RegularExpressions')
-Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp
+Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp -IgnoreWarnings
 
 [AssetExtractor]::Run($GtaFolder, $Names, $Pattern, $Out, $PathFilter, $Flatten)

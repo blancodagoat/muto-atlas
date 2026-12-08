@@ -187,6 +187,6 @@ public static class ResToXml
 # Windows PowerShell 5.1 has no problem with it; PS7 fails every time.
 $refs = @($CodeWalker, (Join-Path $cwDir 'SharpDX.dll'), (Join-Path $cwDir 'SharpDX.Mathematics.dll'), 'netstandard', 'System.Xml',
           'System.Collections', 'System.Runtime', 'System.Linq', 'System.Console', 'System.IO.Compression', 'System.Text.RegularExpressions')
-Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp
+Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp -IgnoreWarnings
 
 [ResToXml]::Run($Path, $OutDir)

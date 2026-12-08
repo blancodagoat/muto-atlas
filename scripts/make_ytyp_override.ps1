@@ -88,9 +88,9 @@ public static class YtypOverride
                            string assetType, bool physicsDictSelf,
                            string clipDict, string expression)
     {
-        GTA5Keys.LoadFromPath(gtaFolder, null);
+        GTA5Keys.LoadFromPath(gtaFolder, false, null);
         var man = new RpfManager();
-        man.Init(gtaFolder, s => { }, s => { }, false, true);
+        man.Init(gtaFolder, false, s => { }, s => { }, false, true);
 
         var want = new Dictionary<uint, string>();
         foreach (var m in models) want[Joaat(m)] = m;
@@ -211,7 +211,7 @@ public static class YtypOverride
 # Windows PowerShell 5.1 has no problem with it; PS7 fails every time.
 $refs = @($CodeWalker, (Join-Path $cwDir 'SharpDX.dll'), (Join-Path $cwDir 'SharpDX.Mathematics.dll'), 'netstandard', 'mscorlib',
           'System.Collections', 'System.Runtime', 'System.Linq', 'System.Console', 'System.IO.Compression', 'System.Text.RegularExpressions')
-Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp
+Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp -IgnoreWarnings
 
 [YtypOverride]::Run($GtaFolder, $Models, $SpecialAttribute, $YtypName, $OutFile,
                     $RenameTo, $ClearDicts.IsPresent, $Flags, $LodDist,

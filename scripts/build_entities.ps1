@@ -85,10 +85,10 @@ public static class EntityIndexer
 
     public static void Run(string gtaFolder, string outFolder, bool all)
     {
-        GTA5Keys.LoadFromPath(gtaFolder, null);
+        GTA5Keys.LoadFromPath(gtaFolder, false, null);
         var man = new RpfManager();
         var t0 = DateTime.Now;
-        man.Init(gtaFolder, s => { }, s => { }, false, true);
+        man.Init(gtaFolder, false, s => { }, s => { }, false, true);
         Console.WriteLine("[*] RPF scan: {0:0.0} s", (DateTime.Now - t0).TotalSeconds);
 
         var ytyps = new List<RpfFileEntry>();
@@ -213,6 +213,6 @@ public static class EntityIndexer
 # Windows PowerShell 5.1 has no problem with it; PS7 fails every time.
 $refs = @($CodeWalker, (Join-Path $cwDir 'SharpDX.dll'), (Join-Path $cwDir 'SharpDX.Mathematics.dll'), 'netstandard',
           'System.Collections', 'System.Runtime', 'System.Linq', 'System.Console', 'System.IO.Compression', 'System.Text.RegularExpressions')
-Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp
+Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp -IgnoreWarnings
 
 [EntityIndexer]::Run($GtaFolder, $Out, $All.IsPresent)

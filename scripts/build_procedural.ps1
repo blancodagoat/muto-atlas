@@ -53,9 +53,9 @@ Add-Type -Path $CodeWalker -ErrorAction SilentlyContinue
 Write-Output "CodeWalker : $CodeWalker"
 Write-Output "GTA V      : $GtaFolder"
 
-[CodeWalker.GameFiles.GTA5Keys]::LoadFromPath($GtaFolder, $null)
+[CodeWalker.GameFiles.GTA5Keys]::LoadFromPath($GtaFolder, $false, $null)
 $man = New-Object CodeWalker.GameFiles.RpfManager
-$man.Init($GtaFolder, {param($s)}, {param($s)}, $false, $true)
+$man.Init($GtaFolder, $false, [Action[string]]{param($s)}, [Action[string]]{param($s)}, $false, $true)
 
 # The update.rpf version OVERRIDES common.rpf -- search it first.
 $metaPaths = @(

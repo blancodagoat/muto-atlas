@@ -212,9 +212,9 @@ public static class ExtensionIndexer
 
         if (!string.IsNullOrEmpty(gtaFolder))
         {
-            GTA5Keys.LoadFromPath(gtaFolder, null);
+            GTA5Keys.LoadFromPath(gtaFolder, false, null);
             var man = new RpfManager();
-            man.Init(gtaFolder, s => { }, s => { }, false, true);
+            man.Init(gtaFolder, false, s => { }, s => { }, false, true);
 
             var entries = new List<RpfFileEntry>();
             foreach (var rpf in man.AllRpfs)
@@ -292,6 +292,6 @@ public static class ExtensionIndexer
 $refs = @($CodeWalker, (Join-Path $cwDir 'SharpDX.dll'), (Join-Path $cwDir 'SharpDX.Mathematics.dll'), 'netstandard',
           'mscorlib',
           'System.Collections', 'System.Runtime', 'System.Linq', 'System.Console', 'System.IO.Compression', 'System.Text.RegularExpressions')
-Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp
+Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp -IgnoreWarnings
 
 [ExtensionIndexer]::Run($GtaFolder, $CodeWalker, $ExtraFolders, $Out)

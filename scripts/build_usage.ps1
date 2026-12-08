@@ -137,9 +137,9 @@ public static class UsageIndexer
 
     public static void Run(string gtaFolder, string outFolder, int limit)
     {
-        GTA5Keys.LoadFromPath(gtaFolder, null);
+        GTA5Keys.LoadFromPath(gtaFolder, false, null);
         var man = new RpfManager();
-        man.Init(gtaFolder, s => { }, s => { }, false, true);
+        man.Init(gtaFolder, false, s => { }, s => { }, false, true);
 
         var ydr = new List<RpfFileEntry>();
         var yft = new List<RpfFileEntry>();
@@ -259,6 +259,6 @@ public static class UsageIndexer
 $refs = @($CodeWalker, (Join-Path $cwDir 'SharpDX.dll'), (Join-Path $cwDir 'SharpDX.Mathematics.dll'), 'netstandard',
           'mscorlib', 'System.Collections', 'System.Runtime', 'System.Linq', 'System.Console',
           'System.IO.Compression', 'System.Text.RegularExpressions')
-Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp
+Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp -IgnoreWarnings
 
 [UsageIndexer]::Run($GtaFolder, $Out, $Limit)

@@ -130,6 +130,6 @@ $refs = @($CodeWalker, (Join-Path $cwDir 'SharpDX.dll'), (Join-Path $cwDir 'Shar
           'System.Xml.ReaderWriter',
           'System.Collections', 'System.Runtime', 'System.Linq',
           'System.Console', 'System.IO.Compression', 'System.Text.RegularExpressions')
-Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp
+Add-Type -TypeDefinition $src -ReferencedAssemblies $refs -Language CSharp -IgnoreWarnings
 
 [XmlToRes]::Run((Resolve-Path -LiteralPath $XmlPath).Path, $OutPath)
