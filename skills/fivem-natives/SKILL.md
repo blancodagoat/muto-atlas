@@ -41,6 +41,13 @@ With one central copy everyone would be stuck on one version (measured:
 this install has 1271 `m26_*` archetypes, the ready-made dump has 0).
 ## Data
 
+Lua names are not guessed from the C native name: `${CLAUDE_PLUGIN_ROOT}/scripts/native_names.py` matches the
+installed FiveM's `natives_universal.lua` and `natives_server.lua` wrappers by hash, and `build_index.py` stores the result.
+Case and underscores are checked exactly; only real Lua names are suggested.
+If FiveM is not found automatically, register the path: `python "${CLAUDE_PLUGIN_ROOT}/scripts/assetdb.py" path fivem <FiveM.app>`.
+Without a FiveM install (Linux, macOS, CI) the names fall back to the old guess from the C name, with a warning.
+A metadata-only name is not counted as a Lua function. Regression check: `python "${CLAUDE_PLUGIN_ROOT}/scripts/test_native_names.py"`.
+
 An offline, merged index in `data/`:
 
 | set | count |

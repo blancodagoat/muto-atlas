@@ -85,6 +85,8 @@ FILE_EXIT = {
 NATIVE_EXIT = {
     0: "ok",
     1: "a name was not found, or the native index is missing (see stderr) - do not invent names",
+    2: "the native index or the FiveM Lua wrappers are not installed (see stderr) - nothing is claimed",
+    3: "the native index or the FiveM Lua wrappers could not be read (see stderr)",
 }
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)

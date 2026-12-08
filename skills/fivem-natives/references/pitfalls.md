@@ -37,15 +37,17 @@ work on the server" is wrong — `check` them one by one.
 
 ## 2. Leading underscore
 
-In Cfx, natives with an undocumented name start with an underscore and are called with the
-underscore in Lua too. Dropping the underscore gives `E001`:
+In Lua, FiveM exposes undocumented natives WITHOUT the leading underscore. The `_Name` form from
+older docs is not a Lua global and calling it fails with `attempt to call a nil value`:
 
 | wrong | right |
 |---|---|
-| `AddTextComponentString(...)` | `AddTextComponentSubstringPlayerName(...)` or `_AddTextComponentString(...)` |
-| `GetWeatherTypeTransition(...)` | `_GetWeatherTypeTransition(...)` |
+| `_GetWeatherTypeTransition(...)` | `GetWeatherTypeTransition(...)` |
+| `_SetForceVehicleTrails(...)` | `SetForceVehicleTrails(...)` |
 
-`check` recognises both spellings and shows the canonical name.
+An underscore INSIDE the name is real, though: `GetGroundZFor_3dCoord` and `GetHeadingFromVector_2d`
+are the Lua names, and the forms without it do not exist. `check` reads the names from FiveM's own
+wrappers and shows the one to write.
 
 ## 3. Names that do not exist but are written often
 
