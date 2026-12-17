@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import urllib.request
 from datetime import datetime, timezone
 from i18n import t
+import gta_sources
 from native_names import apply_runtime_names, binding_record, heuristic_names, runtime_bindings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -69,6 +70,31 @@ def param_sig(params):
 def load(name):
     with open(os.path.join(DATA, name), encoding="utf-8") as f:
         return json.load(f)
+
+
+def apply_alloc8or(merged):
+    """Adds alloc8or's reverse-engineered name, first game build and comment, keyed by hash.
+
+    FiveM's own docs lag behind (0x02B1F2A72E0F5325 is still titled NETWORKED there, while
+    alloc8or names it START_PARTICLE_FX_NON_LOOPED_ON_ENTITY_BONE, which is what it does).
+    """
+    src = gta_sources.path("alloc8or", "natives.json")
+    if not src:
+        return 0
+    with open(src, encoding="utf-8") as f:
+        a8 = {h.upper(): n for ns in json.load(f).values() for h, n in ns.items()}
+    applied = 0
+    for rec in merged.values():
+        n = a8.get(rec["hash"].upper())
+        if not n:
+            continue
+        rec["alloc8or"] = {
+            "name": n.get("name", ""),
+            "build": n.get("build", ""),
+            "comment": (n.get("comment") or "").strip(),
+        }
+        applied += 1
+    return applied
 
 
 def build(do_fetch=False):
@@ -165,6 +191,7 @@ def build(do_fetch=False):
         merged = heuristic_names(
             merged, lambda rec: {lua_name(a, rec["hash"]) for a in (rec.get("aliases") or [])}
         )
+    alloc8or_applied = apply_alloc8or(merged)
     out_full = os.path.join(DATA, "natives.merged.json")
     with open(out_full, "w", encoding="utf-8") as f:
         json.dump(merged, f, ensure_ascii=False, separators=(",", ":"))
@@ -202,6 +229,7 @@ def build(do_fetch=False):
         "apiset": counts,
         "mergedDuplicates": collisions,
         "serverExtraApplied": extra_applied,
+        "alloc8orApplied": alloc8or_applied,
         "runtimeLua": runtime_sources,
         "verifiedLuaNatives": sum(record["luaVerified"] for record in merged.values()),
         "note": (

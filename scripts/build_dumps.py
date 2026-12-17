@@ -45,6 +45,8 @@ import gzip
 import json
 import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gta_sources
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -326,9 +328,14 @@ def download(target, force=False):
             skipped += 1
             continue
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "fivem-natives-plugin"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                payload = r.read()
+            local = gta_sources.path("durtyfree", *url[len(RAW):].split("/"))
+            if local:
+                with open(local, "rb") as fh:
+                    payload = fh.read()
+            else:
+                req = urllib.request.Request(url, headers={"User-Agent": "fivem-natives-plugin"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    payload = r.read()
             with open(dest, "wb") as fh:
                 fh.write(payload)
             print(f"  [{i:>2}/{len(jobs)}] {os.path.basename(dest):<34} {len(payload)/1024:>8.0f} KB")

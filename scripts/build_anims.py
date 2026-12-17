@@ -23,6 +23,8 @@ import io
 import json
 import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gta_sources
 import urllib.request
 from datetime import datetime, timezone
 
@@ -47,6 +49,14 @@ def fetch(name: str, offline: bool) -> bytes:
             with open(path, "rb") as fh:
                 return fh.read()
         sys.exit(f"ERROR: --offline was given but {path} does not exist.")
+    local = gta_sources.path("durtyfree", name)
+    if local:
+        print(f"  [local] {local}")
+        with open(local, "rb") as fh:
+            data = fh.read()
+        with open(path, "wb") as fh:
+            fh.write(data)
+        return data
     print(f"  [download] {BASE}{name}")
     req = urllib.request.Request(BASE + name, headers={"User-Agent": "fivem-assets-indexer"})
     with urllib.request.urlopen(req, timeout=120) as resp:

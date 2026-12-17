@@ -51,6 +51,9 @@ def lookup_map():
         m["0x{:016x}".format(int(r["hash"], 16))] = key
         for a in r.get("aliases") or []:
             m.setdefault(a.lower(), key)
+        a8 = (r.get("alloc8or") or {}).get("name")
+        if a8:
+            m.setdefault(a8.lower(), key)
         for h in r.get("altHash") or []:
             m.setdefault(h.lower(), key)
             m.setdefault("0x{:016x}".format(int(h, 16)), key)
@@ -165,6 +168,11 @@ def cmd_show(args):
         aliases = [alias for alias in r["luaAliases"] if not alias.startswith("N_0x")]
         if aliases:
             print("{}   {}".format(t("native_lua_aliases"), ", ".join(aliases)))
+        a8 = r.get("alloc8or") or db()[key].get("alloc8or")
+        if a8:
+            print("alloc8or  {}  (since b{})".format(a8["name"], a8["build"] or "?"))
+            if a8["comment"]:
+                print("          {}".format(a8["comment"].replace("\n", " ")[:400]))
         if r.get("description"):
             print("\n{}".format(r["description"].strip()))
         if r["params"]:

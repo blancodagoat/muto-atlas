@@ -89,6 +89,26 @@ python "$P/scripts/lint_lua.py" resources/<resource-name>
 
 If `check` finds a native that does not exist it returns **exit 1** and suggests close names.
 
+### Offline reference repos (optional)
+
+`gta_sources.py sync --root DIR` clones alloc8or's native DB, DurtyFree's dumps, the per-build
+native headers and Rockstar's decompiled game scripts into DIR (about 5 GB, mostly the scripts).
+Once synced:
+
+- `show` adds the **alloc8or line**: the reverse-engineered name and first game build. FiveM's
+  name can be wrong or stale: `0x02B1F2A72E0F5325` is `_StartNetworkedParticleFxNonLoopedOnEntityBone`
+  in FiveM, but it is local (`START_PARTICLE_FX_NON_LOOPED_ON_ENTITY_BONE`). Call it by the
+  FiveM Lua name or by hash; the alloc8or name is not a Lua binding.
+- the dump builders read the local DurtyFree copy instead of downloading.
+- **How does Rockstar use a native?** Read their own scripts:
+
+```bash
+python "$P/scripts/gta_scripts.py" uses 0x02B1F2A72E0F5325          # which scripts call it, how often
+python "$P/scripts/gta_scripts.py" grep "_GET_VEHICLE_EXHAUST_BONE\(" # the lines, with file:line
+python "$P/scripts/gta_scripts.py" build START_PARTICLE_FX_NON_LOOPED_ON_ENTITY_BONE  # name per old build
+python "$P/scripts/gta_sources.py" status                            # where the clones are
+```
+
 ## Required flow
 
 1. **Before writing code** — verify the natives you will use in one `check` call.
